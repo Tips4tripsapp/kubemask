@@ -50,7 +50,7 @@ func chatCommands(root *cobra.Command, file *string, opts *kubemask.Options, cha
 	decode := &cobra.Command{Use: "decode [FILE]", Short: "Restore aliases in a manual chat reply using the original input and local session", Args: cobra.MaximumNArgs(1)}
 	format.flags(chat)
 	chat.Flags().StringVarP(&output, "out", "o", "", "write the prompt to a new file (default stdout)")
-	chat.Flags().StringVar(&session, "session", "", "create a private local session file; saving it enables later decoding with decode --session")
+	chat.Flags().StringVar(&session, "session", "", "create a private local session file; saving it enables later decoding with decode --session. For stdin, keep the same manifest bytes in a private file")
 	decode.Flags().StringVar(&session, "session", "", "required private local session file created by chat --session for the same input")
 	decode.Flags().BoolVar(&replyUsage, "usage", false, "estimate the reply size before restoring aliases, on stderr")
 	decode.Flags().StringVar(&reply, "reply", "-", "reply file or - for stdin")
@@ -94,6 +94,9 @@ func chatCommands(root *cobra.Command, file *string, opts *kubemask.Options, cha
 			if session != "" {
 				if err := writePrivate(session, key); err != nil {
 					return err
+				}
+				if filename == "-" {
+					_, _ = fmt.Fprintln(cmd.ErrOrStderr(), "Note: chat read the manifest from stdin. Keep the same manifest bytes in a private file for decode.")
 				}
 			}
 			if output != "" && output != "-" {

@@ -16,6 +16,10 @@
 
 - `ask --send` adds fixed hints for provider HTTP errors (`400`, `401`, `403`, `404`, `408`, `413`, `429` and `5xx`) without echoing response data or credentials. [#98](https://github.com/wonderg/kubemask/issues/98)
 
+### Fixed
+
+- When `chat --session` reads a manifest from stdin, it reminds you on stderr to save the exact input privately for `decode`. [#99](https://github.com/wonderg/kubemask/issues/99)
+
 ## [v0.6.1](https://github.com/wonderg/kubemask/releases/tag/v0.6.1) — 2026-12-17
 
 ### Added

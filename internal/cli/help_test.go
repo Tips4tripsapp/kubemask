@@ -56,6 +56,9 @@ func TestPromptFlagHelp(t *testing.T) {
 	if !strings.Contains(chat, "saving it enables later decoding with decode --session") {
 		t.Error("chat help should explain that saving --session enables later decoding")
 	}
+	if !strings.Contains(chat, "same manifest bytes") || !strings.Contains(chat, "private file") {
+		t.Error("chat help should explain what to keep when reading stdin with --session")
+	}
 	if strings.Contains(chat, "required private local session") {
 		t.Error("chat help should keep --session optional")
 	}

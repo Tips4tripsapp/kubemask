@@ -75,6 +75,42 @@ func TestManualChat(t *testing.T) {
 	}
 }
 
+func TestChatSessionStdinNote(t *testing.T) {
+	manifest, err := os.ReadFile(sample)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name        string
+		input       []string
+		withSession bool
+		wantNote    bool
+	}{
+		{"stdin with session", []string{"-"}, true, true},
+		{"file flag with stdin and session", []string{"--file", "-"}, true, true},
+		{"stdin without session", []string{"-"}, false, false},
+		{"file with session", []string{sample}, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			args := append([]string{"chat"}, tc.input...)
+			if tc.withSession {
+				args = append(args, "--session", filepath.Join(t.TempDir(), "local.key"))
+			}
+			out, stderr, err := execute(environment{}, string(manifest), args...)
+			if err != nil || !strings.Contains(out, "kind: Service") || strings.Contains(out, "same manifest bytes") {
+				t.Fatalf("expected the fictional prompt on stdout without a session note: %v", err)
+			}
+			if tc.wantNote {
+				if !strings.Contains(stderr, "same manifest bytes") || !strings.Contains(stderr, "private file") {
+					t.Errorf("stderr should explain how to keep the manifest for decode, got %q", stderr)
+				}
+			} else if stderr != "" {
+				t.Errorf("unexpected stderr: %q", stderr)
+			}
+		})
+	}
+}
+
 func TestPromptBudget(t *testing.T) {
 	env := environment{getenv: func(string) string { t.Fatal("credentials"); return "" }, transport: roundTrip(func(*http.Request) (*http.Response, error) { t.Fatal("network"); return nil, nil })}
 	for _, name := range []string{"claude", "codex", "openai", "anthropic", "gemini", "ollama"} {
